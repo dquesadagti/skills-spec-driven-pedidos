@@ -39,13 +39,68 @@ Ruta: `GET api/pedidos?cliente&estado&desde&hasta&pagina&tamanoPagina`.
 - CA-17: Dado los 45 pedidos de ejemplo, cuando consulto con `desde=2026-09-01`, `hasta=2026-11-30`, `pagina=6` y `tamanoPagina=10`, entonces recibo 0 pedidos con resultado exitoso.
 
 ## Ejemplos de entrada y salida
-- Entrada: `GET /api/pedidos?cliente=Monteverde&estado=Despachado&desde=2026-09-01&hasta=2026-11-30`
-  Salida 200 (lista simple, orden fecha desc):
-  `[ { "id": 39, "codigoCliente": "C004", "nombreCliente": "Distribuidora Monteverde", "codigoVendedor": "V01", "fecha": "2026-11-16", "estado": "Despachado", "total": 23421.90 }, { "id": 31, "codigoCliente": "C004", "nombreCliente": "Distribuidora Monteverde", "codigoVendedor": "V02", "fecha": "2026-10-31", "estado": "Despachado", "total": 206309.50 } ]`
-- Entrada: `GET /api/pedidos?cliente=Monteverde` (sin fechas)
-  Salida 400 `ProblemDetails`: `status` 400, `codigo` = `Pedido.FechasRequeridas`.
-- Entrada: `GET /api/pedidos?desde=2026-11-30&hasta=2026-09-01`
-  Salida 400 `ProblemDetails`: `codigo` = `Pedido.RangoFechasInvalido`.
+### Ejemplo 1: consulta exitosa (200)
+Entrada:
+```http
+GET /api/pedidos?cliente=Monteverde&estado=Despachado&desde=2026-09-01&hasta=2026-11-30
+```
+Salida (lista simple, orden fecha descendente):
+```json
+HTTP/1.1 200 OK
+
+[
+  {
+    "id": 39,
+    "codigoCliente": "C004",
+    "nombreCliente": "Distribuidora Monteverde",
+    "codigoVendedor": "V01",
+    "fecha": "2026-11-16",
+    "estado": "Despachado",
+    "total": 23421.90
+  },
+  {
+    "id": 31,
+    "codigoCliente": "C004",
+    "nombreCliente": "Distribuidora Monteverde",
+    "codigoVendedor": "V02",
+    "fecha": "2026-10-31",
+    "estado": "Despachado",
+    "total": 206309.50
+  }
+]
+```
+
+### Ejemplo 2: faltan las fechas (400)
+Entrada:
+```http
+GET /api/pedidos?cliente=Monteverde
+```
+Salida (`ProblemDetails` con la extensión `codigo`):
+```json
+HTTP/1.1 400 Bad Request
+
+{
+  "title": "Debe indicar las fechas desde y hasta.",
+  "status": 400,
+  "codigo": "Pedido.FechasRequeridas"
+}
+```
+
+### Ejemplo 3: rango de fechas invertido (400)
+Entrada:
+```http
+GET /api/pedidos?desde=2026-11-30&hasta=2026-09-01
+```
+Salida:
+```json
+HTTP/1.1 400 Bad Request
+
+{
+  "title": "La fecha desde no puede ser posterior a la fecha hasta.",
+  "status": 400,
+  "codigo": "Pedido.RangoFechasInvalido"
+}
+```
 
 ## Errores esperados
 Todos de tipo `Validacion` (`ResultadoHttpHelper` los traduce a HTTP 400 con `ProblemDetails` y extensión `codigo`). Se definen en `Application/Messages/`.
