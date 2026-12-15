@@ -1,0 +1,116 @@
+name: Step 5 # Paso 5: firma y commit
+
+# Valida el Paso 5 de la guía con .github/scripts/validate.py.
+# - Se dispara con cada push a la rama 'hu-01-listar-pedidos'.
+# - Si falla: comenta en el issue qué falta y el workflow queda rojo (el alumno corrige y vuelve a hacer push).
+# - Si pasa: publica el siguiente paso y cierra el ejercicio.
+
+on:
+  push:
+    branches:
+      - "hu-01-listar-pedidos"
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+env:
+  REVIEW_FILE: ".github/steps/x-review.md"
+
+jobs:
+  find_exercise:
+    name: Find Exercise Issue
+    uses: skills/exercise-toolkit/.github/workflows/find-exercise-issue.yml@v0.7.0
+
+  validate:
+    name: "Validar Paso 5: firma y commit"
+    needs: [find_exercise]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ needs.find_exercise.outputs.issue-number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Traer main para comparar
+        run: git fetch origin main:refs/remotes/origin/main || true
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: pedidos-web/global.json
+
+      - name: Compilar
+        working-directory: pedidos-web
+        run: dotnet build --nologo -v q
+
+      - name: Tests en verde
+        working-directory: pedidos-web
+        run: dotnet test --no-build --nologo -v q
+
+      - name: Validar artefactos
+        id: validar
+        continue-on-error: true
+        shell: bash
+        run: python3 .github/scripts/validate.py step5 --root . | tee /tmp/feedback.md
+
+      - name: Resumen del job
+        if: always()
+        run: cat /tmp/feedback.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Comentar resultado en el issue
+        if: failure() || steps.validar.outcome == 'failure' 
+        run: |
+          [ -s /tmp/feedback.md ] || echo "- \`dotnet build\` o \`dotnet test\` falló. Revisa el log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/feedback.md
+          { echo "## ❌ Paso 5: aún no pasa"; echo; cat /tmp/feedback.md; echo; echo "Corrige, haz commit y push a \`hu-01-listar-pedidos\`. El workflow se vuelve a ejecutar solo."; } > /tmp/comment.md
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/comment.md
+
+      - name: Marcar el job como fallido
+        if: steps.validar.outcome == 'failure' 
+        run: exit 1
+
+  post_review_content:
+    name: Post review content
+    needs: [find_exercise, validate]
+    runs-on: ubuntu-latest
+    env:
+      ISSUE_REPOSITORY: ${{ github.repository }}
+      ISSUE_NUMBER: ${{ needs.find_exercise.outputs.issue-number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get response templates
+        uses: actions/checkout@v4
+        with:
+          repository: skills/exercise-toolkit
+          path: exercise-toolkit
+          ref: v0.7.0
+
+      - name: Create comment - step finished
+        uses: GrantBirki/comment@v2.1.1
+        with:
+          repository: ${{ env.ISSUE_REPOSITORY }}
+          issue-number: ${{ env.ISSUE_NUMBER }}
+          file: exercise-toolkit/markdown-templates/step-feedback/lesson-review.md
+
+      - name: Create comment - add review content
+        uses: GrantBirki/comment@v2.1.1
+        with:
+          repository: ${{ env.ISSUE_REPOSITORY }}
+          issue-number: ${{ env.ISSUE_NUMBER }}
+          file: ${{ env.REVIEW_FILE }}
+
+  finish_exercise:
+    name: Finish Exercise
+    needs: [find_exercise, post_review_content]
+    uses: skills/exercise-toolkit/.github/workflows/finish-exercise.yml@v0.7.0
+    with:
+      issue-url: ${{ needs.find_exercise.outputs.issue-url }}
+      exercise-title: "Spec-Driven Development con Claude Code"

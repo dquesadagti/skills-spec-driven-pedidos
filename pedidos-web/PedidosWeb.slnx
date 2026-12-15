@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PedidosWeb.API/PedidosWeb.API.csproj" />
+    <Project Path="src/PedidosWeb.Application/PedidosWeb.Application.csproj" />
+    <Project Path="src/PedidosWeb.Domain/PedidosWeb.Domain.csproj" />
+    <Project Path="src/PedidosWeb.Infrastructure/PedidosWeb.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PedidosWeb.UnitTests/PedidosWeb.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,111 @@
+name: Step 2 # Paso 2: spec.md
+
+# Valida el Paso 2 de la guía con .github/scripts/validate.py.
+# - Se dispara con cada push a la rama 'hu-01-listar-pedidos'.
+# - Si falla: comenta en el issue qué falta y el workflow queda rojo (el alumno corrige y vuelve a hacer push).
+# - Si pasa: publica el siguiente paso.
+
+on:
+  push:
+    branches:
+      - "hu-01-listar-pedidos"
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+env:
+  NEXT_STEP_FILE: ".github/steps/3-plan.md"
+
+jobs:
+  find_exercise:
+    name: Find Exercise Issue
+    uses: skills/exercise-toolkit/.github/workflows/find-exercise-issue.yml@v0.7.0
+
+  validate:
+    name: "Validar Paso 2: spec.md"
+    needs: [find_exercise]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ needs.find_exercise.outputs.issue-number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Traer main para comparar
+        run: git fetch origin main:refs/remotes/origin/main || true
+
+      - name: Validar artefactos
+        id: validar
+        continue-on-error: true
+        shell: bash
+        run: python3 .github/scripts/validate.py step2 --root . | tee /tmp/feedback.md
+
+      - name: Resumen del job
+        if: always()
+        run: cat /tmp/feedback.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Comentar resultado en el issue
+        if: failure() || steps.validar.outcome == 'failure' 
+        run: |
+          [ -s /tmp/feedback.md ] || echo "- \`dotnet build\` o \`dotnet test\` falló. Revisa el log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/feedback.md
+          { echo "## ❌ Paso 2: aún no pasa"; echo; cat /tmp/feedback.md; echo; echo "Corrige, haz commit y push a \`hu-01-listar-pedidos\`. El workflow se vuelve a ejecutar solo."; } > /tmp/comment.md
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/comment.md
+
+      - name: Marcar el job como fallido
+        if: steps.validar.outcome == 'failure' 
+        run: exit 1
+
+  post_next_step_content:
+    name: Post next step content
+    needs: [find_exercise, validate]
+    runs-on: ubuntu-latest
+    env:
+      ISSUE_REPOSITORY: ${{ github.repository }}
+      ISSUE_NUMBER: ${{ needs.find_exercise.outputs.issue-number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get response templates
+        uses: actions/checkout@v4
+        with:
+          repository: skills/exercise-toolkit
+          path: exercise-toolkit
+          ref: v0.7.0
+
+      - name: Create comment - step finished
+        uses: GrantBirki/comment@v2.1.1
+        with:
+          repository: ${{ env.ISSUE_REPOSITORY }}
+          issue-number: ${{ env.ISSUE_NUMBER }}
+          file: exercise-toolkit/markdown-templates/step-feedback/step-finished-prepare-next-step.md
+          vars: |
+            next_step_number: 3
+
+      - name: Create comment - add step content
+        uses: GrantBirki/comment@v2.1.1
+        with:
+          repository: ${{ env.ISSUE_REPOSITORY }}
+          issue-number: ${{ env.ISSUE_NUMBER }}
+          file: ${{ env.NEXT_STEP_FILE }}
+
+      - name: Create comment - watching for progress
+        uses: GrantBirki/comment@v2.1.1
+        with:
+          repository: ${{ env.ISSUE_REPOSITORY }}
+          issue-number: ${{ env.ISSUE_NUMBER }}
+          file: exercise-toolkit/markdown-templates/step-feedback/watching-for-progress.md
+
+      - name: Disable current workflow and enable next one
+        run: |
+          gh workflow disable "${{github.workflow}}"
+          gh workflow enable "Step 3"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
