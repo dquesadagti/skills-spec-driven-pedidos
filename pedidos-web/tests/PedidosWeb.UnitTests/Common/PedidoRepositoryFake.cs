@@ -16,4 +16,9 @@ public sealed class PedidoRepositoryFake : IPedidoRepository
     {
         return Task.FromResult(_pedidos.FirstOrDefault(p => p.Id == id));
     }
+
+    public Task<IReadOnlyList<Pedido>> ObtenerTodosAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult<IReadOnlyList<Pedido>>(_pedidos);
+    }
 }

@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PedidosWeb.Application\PedidosWeb.Application.csproj" />
+    <ProjectReference Include="..\..\src\PedidosWeb.Infrastructure\PedidosWeb.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -17,6 +17,38 @@ public sealed class PedidosController : ControllerBase
     }
 
     /// <summary>
+    /// Lista pedidos filtrando por cliente, estado y rango de fechas (obligatorio), paginados.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<PedidoDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ListarAsync(
+        string? cliente,
+        string? estado,
+        DateOnly? desde,
+        DateOnly? hasta,
+        CancellationToken cancellationToken,
+        int pagina = ListarPedidosFiltro.PaginaPorDefecto,
+        int tamanoPagina = ListarPedidosFiltro.TamanoPaginaPorDefecto)
+    {
+        var filtro = new ListarPedidosFiltro
+        {
+            Cliente = cliente,
+            Estado = estado,
+            Desde = desde,
+            Hasta = hasta,
+            Pagina = pagina,
+            TamanoPagina = tamanoPagina
+        };
+
+        var resultado = await _pedidoService.ListarAsync(filtro, cancellationToken);
+
+        return resultado.EsExitoso
+            ? Ok(resultado.Valor)
+            : ResultadoHttpHelper.ProblemaDesdeError(this, resultado.Error);
+    }
+
+    /// <summary>
     /// Consulta un pedido por su identificador.
     /// </summary>
     [HttpGet("{id:int}")]

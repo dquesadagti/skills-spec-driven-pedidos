@@ -15,4 +15,9 @@ public sealed class PedidoRepository : IPedidoRepository
 
         return Task.FromResult(pedido);
     }
+
+    public Task<IReadOnlyList<Pedido>> ObtenerTodosAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(PedidosEjemplo.Todos);
+    }
 }
