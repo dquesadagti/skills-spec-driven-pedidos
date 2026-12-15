@@ -21,7 +21,7 @@ public sealed class PedidoServiceListarTests
         // CA-01
         var resultado = await ListarAsync(new ListarPedidosFiltro { Cliente = "Monteverde", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(resultado, 39, 31, 23, 15, 7);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 39, 31, 23, 15, 7);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class PedidoServiceListarTests
         // CA-02
         var resultado = await ListarAsync(new ListarPedidosFiltro { Estado = "Cancelado", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(resultado, 41, 32, 23, 14, 5);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 41, 32, 23, 14, 5);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class PedidoServiceListarTests
         // CA-03
         var resultado = await ListarAsync(new ListarPedidosFiltro { Estado = "cancelado", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(resultado, 41, 32, 23, 14, 5);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 41, 32, 23, 14, 5);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class PedidoServiceListarTests
         // CA-04
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = new DateOnly(2026, 10, 2), Hasta = new DateOnly(2026, 10, 10) });
 
-        ResultadoAsserts.IdsIguales(resultado, 20, 19, 18, 17);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 20, 19, 18, 17);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class PedidoServiceListarTests
 
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = fecha, Hasta = fecha });
 
-        ResultadoAsserts.IdsIguales(resultado, 31);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 31);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class PedidoServiceListarTests
             Hasta = HastaBase
         });
 
-        ResultadoAsserts.IdsIguales(resultado, 39, 31);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 39, 31);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class PedidoServiceListarTests
         // CA-07
         var resultado = await ListarAsync(new ListarPedidosFiltro { Cliente = "monteverde", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(resultado, 39, 31, 23, 15, 7);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 39, 31, 23, 15, 7);
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public sealed class PedidoServiceListarTests
         var sinTilde = await ListarAsync(new ListarPedidosFiltro { Cliente = "libreria", Desde = DesdeBase, Hasta = HastaBase });
         var conTilde = await ListarAsync(new ListarPedidosFiltro { Cliente = "librería", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(sinTilde);
-        ResultadoAsserts.IdsIguales(conTilde, 40, 32, 24, 16, 8);
+        ResultadoAsserts.Validar_Ids_Iguales(sinTilde);
+        ResultadoAsserts.Validar_Ids_Iguales(conTilde, 40, 32, 24, 16, 8);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class PedidoServiceListarTests
         // CA-09
         var resultado = await ListarAsync(new ListarPedidosFiltro { Cliente = "NoExiste", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(resultado);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class PedidoServiceListarTests
         // CA-10
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.IdsIguales(resultado, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class PedidoServiceListarTests
         // CA-11
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = DesdeBase, Hasta = HastaBase, Pagina = 5, TamanoPagina = 10 });
 
-        ResultadoAsserts.IdsIguales(resultado, 5, 4, 3, 2, 1);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado, 5, 4, 3, 2, 1);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class PedidoServiceListarTests
         // CA-12
         var resultado = await ListarAsync(new ListarPedidosFiltro { Cliente = "Monteverde" });
 
-        ResultadoAsserts.FalloCon(resultado, PedidoErrores.FechasRequeridas);
+        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.FechasRequeridas);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class PedidoServiceListarTests
         // CA-13
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = new DateOnly(2026, 10, 2) });
 
-        ResultadoAsserts.FalloCon(resultado, PedidoErrores.FechasRequeridas);
+        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.FechasRequeridas);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class PedidoServiceListarTests
         // CA-14
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = HastaBase, Hasta = DesdeBase });
 
-        ResultadoAsserts.FalloCon(resultado, PedidoErrores.RangoFechasInvalido);
+        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.RangoFechasInvalido);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class PedidoServiceListarTests
         // CA-15
         var resultado = await ListarAsync(new ListarPedidosFiltro { Estado = "Foo", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.FalloCon(resultado, PedidoErrores.EstadoInvalido);
+        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.EstadoInvalido);
     }
 
     [Theory]
@@ -175,7 +175,7 @@ public sealed class PedidoServiceListarTests
             TamanoPagina = tamanoPagina
         });
 
-        ResultadoAsserts.FalloCon(resultado, PedidoErrores.PaginacionInvalida);
+        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.PaginacionInvalida);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class PedidoServiceListarTests
         // CA-17
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = DesdeBase, Hasta = HastaBase, Pagina = 6, TamanoPagina = 10 });
 
-        ResultadoAsserts.IdsIguales(resultado);
+        ResultadoAsserts.Validar_Ids_Iguales(resultado);
     }
 
     private static Task<Result<IReadOnlyList<PedidoDto>>> ListarAsync(ListarPedidosFiltro filtro)
