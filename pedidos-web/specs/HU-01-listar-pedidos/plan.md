@@ -40,25 +40,33 @@ Helper: `CrearServicio()` con `PedidoRepositoryFake(PedidosEjemplo.Todos)`; rang
 
 | CA | Test | Verifica |
 |---|---|---|
-| 01 | `Listar_ClienteMonteverde_RetornaIds39_31_23_15_7` | 5 ids en orden |
-| 02 | `Listar_EstadoCancelado_RetornaIds41_32_23_14_5` | |
-| 03 | `Listar_EstadoCanceladoMinusculas_RetornaLosMismosQueCA02` | |
-| 04 | `Listar_RangoOctubre_RetornaIds20_19_18_17` | |
-| 05 | `Listar_DesdeIgualHasta_RetornaSoloId31` | límites inclusivos |
-| 06 | `Listar_ClienteYEstado_RetornaIds39_31` | AND |
-| 07 | `Listar_ClienteMonteverdeMinusculas_RetornaLosMismosQueCA01` | |
-| 08 | `Listar_ClienteConYSinTilde_SinTildeVacioConTildeRetorna40_32_24_16_8` | dos llamadas |
-| 09 | `Listar_ClienteNoExiste_RetornaListaVaciaExitosa` | `EsExitoso` + 0 |
-| 10 | `Listar_SinPaginacion_RetornaIds45Al36` | defaults 1/10 |
-| 11 | `Listar_Pagina5Tamano10_RetornaIds5_4_3_2_1` | |
-| 12 | `Listar_SinFechas_RetornaFailFechasRequeridas` | |
-| 13 | `Listar_SoloDesde_RetornaFailFechasRequeridas` | |
-| 14 | `Listar_DesdeMayorQueHasta_RetornaFailRangoFechasInvalido` | |
-| 15 | `Listar_EstadoFoo_RetornaFailEstadoInvalido` | |
-| 16 | `Listar_PaginacionFueraDeRango_RetornaFailPaginacionInvalida` | `[Theory]` tamano 51, tamano 0, pagina 0 (un método por CA) |
-| 17 | `Listar_Pagina6_RetornaListaVaciaExitosa` | |
+| CA-01 | `Listar_ClienteMonteverde_RetornaIds39_31_23_15_7` | 5 ids en orden |
+| CA-02 | `Listar_EstadoCancelado_RetornaIds41_32_23_14_5` | |
+| CA-03 | `Listar_EstadoCanceladoMinusculas_RetornaLosMismosQueCA02` | |
+| CA-04 | `Listar_RangoOctubre_RetornaIds20_19_18_17` | |
+| CA-05 | `Listar_DesdeIgualHasta_RetornaSoloId31` | límites inclusivos |
+| CA-06 | `Listar_ClienteYEstado_RetornaIds39_31` | AND |
+| CA-07 | `Listar_ClienteMonteverdeMinusculas_RetornaLosMismosQueCA01` | |
+| CA-08 | `Listar_ClienteConYSinTilde_SinTildeVacioConTildeRetorna40_32_24_16_8` | dos llamadas |
+| CA-09 | `Listar_ClienteNoExiste_RetornaListaVaciaExitosa` | `EsExitoso` + 0 |
+| CA-10 | `Listar_SinPaginacion_RetornaIds45Al36` | defaults 1/10 |
+| CA-11 | `Listar_Pagina5Tamano10_RetornaIds5_4_3_2_1` | |
+| CA-12 | `Listar_SinFechas_RetornaFailFechasRequeridas` | |
+| CA-13 | `Listar_SoloDesde_RetornaFailFechasRequeridas` | |
+| CA-14 | `Listar_DesdeMayorQueHasta_RetornaFailRangoFechasInvalido` | |
+| CA-15 | `Listar_EstadoFoo_RetornaFailEstadoInvalido` | |
+| CA-16 | `Listar_PaginacionFueraDeRango_RetornaFailPaginacionInvalida` | `[Theory]` tamano 51, tamano 0, pagina 0 (un método por CA) |
+| CA-17 | `Listar_Pagina6_RetornaListaVaciaExitosa` | |
 
-Orden de implementación sugerido: TDD por bloques — escribir tests rojos → errores/DTO/interfaces → servicio → repositorio → controller.
+## Pasos
+Cada paso termina con `dotnet test` (desde `pedidos-web/`) y se muestra el resultado antes de seguir. TDD: los tests nacen rojos y pasan a verde en el paso que implementa la lógica.
+
+1. **Errores + DTO (Application)**: agregar a `Messages/PedidoErrores.cs` los 4 errores `Validacion` (`FechasRequeridas`, `RangoFechasInvalido`, `EstadoInvalido`, `PaginacionInvalida`) y crear `DTOs/ListarPedidosFiltro.cs`. Build y tests existentes en verde.
+2. **Repositorio + fake (Application, Infrastructure, Tests)**: `ObtenerTodosAsync` en `IPedidoRepository`, `PedidoRepository` (sobre `PedidosEjemplo.Todos`) y `PedidoRepositoryFake`; `ProjectReference` de UnitTests a Infrastructure. Tests existentes en verde.
+3. **Tests del servicio en rojo (Tests)**: crear `Pedidos/PedidoServiceListarTests.cs` con los 17 tests de la tabla (CA-01 a CA-17) y `ListarAsync` en `IPedidoService` con un stub que compile. Mostrar los rojos esperados.
+4. **Servicio (Application)**: implementar `PedidoService.ListarAsync` con guard clauses que devuelven `Result.Fail(PedidoErrores.Xxx)` (fechas requeridas → rango → estado → paginación), luego filtro AND, orden `Fecha` desc + `Id` desc, paginación y `PedidoMapper.ADto`. Los 17 tests nuevos + 2 existentes en verde.
+5. **Controller (API)**: `[HttpGet]` en `PedidosController` que llama a `ListarAsync` y traduce el `Result` con `ResultadoHttpHelper` (200 lista / 400 `ProblemDetails` con `codigo`), sin lógica. `dotnet build` sin warnings y `dotnet test` en verde.
+6. **Verificación manual**: `dotnet run` y probar los ejemplos de la spec (ver Verificación).
 
 ## Riesgos
 - **Fechas mal formadas / `pagina=abc`**: `[ApiController]` responde 400 automático (`ValidationProblemDetails` sin extensión `codigo`); la spec no lo cubre. Propongo dejarlo así y anotarlo; si se quiere `codigo`, hay que decidirlo aparte.
