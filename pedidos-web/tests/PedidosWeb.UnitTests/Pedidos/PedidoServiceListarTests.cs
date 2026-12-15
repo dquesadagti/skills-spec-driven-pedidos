@@ -130,7 +130,7 @@ public sealed class PedidoServiceListarTests
         // CA-12
         var resultado = await ListarAsync(new ListarPedidosFiltro { Cliente = "Monteverde" });
 
-        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.FechasRequeridas);
+        ResultadoAsserts.Validar_Fallo_Con(resultado, PedidoErrores.FechasRequeridas);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class PedidoServiceListarTests
         // CA-13
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = new DateOnly(2026, 10, 2) });
 
-        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.FechasRequeridas);
+        ResultadoAsserts.Validar_Fallo_Con(resultado, PedidoErrores.FechasRequeridas);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class PedidoServiceListarTests
         // CA-14
         var resultado = await ListarAsync(new ListarPedidosFiltro { Desde = HastaBase, Hasta = DesdeBase });
 
-        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.RangoFechasInvalido);
+        ResultadoAsserts.Validar_Fallo_Con(resultado, PedidoErrores.RangoFechasInvalido);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class PedidoServiceListarTests
         // CA-15
         var resultado = await ListarAsync(new ListarPedidosFiltro { Estado = "Foo", Desde = DesdeBase, Hasta = HastaBase });
 
-        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.EstadoInvalido);
+        ResultadoAsserts.Validar_Fallo_Con(resultado, PedidoErrores.EstadoInvalido);
     }
 
     [Theory]
@@ -175,7 +175,7 @@ public sealed class PedidoServiceListarTests
             TamanoPagina = tamanoPagina
         });
 
-        ResultadoAsserts.Validar_FalloCon(resultado, PedidoErrores.PaginacionInvalida);
+        ResultadoAsserts.Validar_Fallo_Con(resultado, PedidoErrores.PaginacionInvalida);
     }
 
     [Fact]

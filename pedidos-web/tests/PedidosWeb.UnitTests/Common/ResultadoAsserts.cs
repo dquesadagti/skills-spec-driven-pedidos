@@ -14,7 +14,7 @@ public static class ResultadoAsserts
         Assert.Equal(idsEsperados, resultado.Valor!.Select(p => p.Id));
     }
 
-    public static void Validar_FalloCon(Result<IReadOnlyList<PedidoDto>> resultado, Error errorEsperado)
+    public static void Validar_Fallo_Con(Result<IReadOnlyList<PedidoDto>> resultado, Error errorEsperado)
     {
         Assert.False(resultado.EsExitoso);
         Assert.Equal(errorEsperado.Codigo, resultado.Error.Codigo);
